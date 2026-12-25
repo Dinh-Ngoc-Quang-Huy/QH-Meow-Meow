@@ -1,0 +1,29 @@
+[package]
+name = "qhmeomeow"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+tao = "0.37"
+wry = "0.57"
+tray-icon = "0.26"
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Security", "Win32_System_LibraryLoader", "Win32_UI_HiDpi", "Win32_UI_Input", "Win32_System_Threading", "Win32_System_Registry", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }
+tiny-skia = "0.12"
+serde_json = "1"
+sha2 = "0.10"
+rodio = { version = "0.23", default-features = false, features = ["playback", "mp3"] }
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+# 3 thay vì "z": mèo vẽ 60 lần/giây nên ưu tiên nhẹ CPU
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[[bin]]
+name = "QHMeoMeow"
+path = "src/main.rs"

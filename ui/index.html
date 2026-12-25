@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QH - Mèo Meow</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#eaeaea;font:15px system-ui,sans-serif;color:#4c4c4a;user-select:none}
+  canvas{position:fixed;inset:0;touch-action:none}
+  header{position:fixed;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:12px 20px;background:#eaeaea}
+  header b{font-size:20px;color:#050505;margin-right:auto}
+  header a,#sound{display:flex;align-items:center;justify-content:center;height:44px;min-width:44px;padding:0 16px;border-radius:22px;background:none;color:inherit;text-decoration:none}
+  header a:hover,#sound:hover{background:#dcdcd9;color:#050505}
+  header a[aria-current]{background:#f6f6f3;color:#050505;font-weight:700}
+  #x,#sound{padding:0}
+  #sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
+  #coats{display:flex;gap:6px;margin-left:6px}
+  #coats button{width:44px;height:44px;padding:0;border-radius:50%;background:none;opacity:.55}
+  #coats button:hover{opacity:1;background:#dcdcd9}
+  #coats button[aria-pressed=true]{opacity:1;background:#f6f6f3;box-shadow:0 0 0 2.5px #e9b53a}
+  #coats canvas{position:static;display:block;width:44px;height:44px;border-radius:50%}
+  button{font:inherit;border:0;border-radius:20px;padding:8px 14px;background:#f6f6f3;color:inherit;cursor:pointer}
+  [hidden]{display:none!important}
+  #sheet{position:fixed;inset:72px 0 0;overflow:auto;padding:0 max(16px,calc(50% - 640px)) 60px}
+  #player{display:flex;flex-wrap:wrap;gap:32px;align-items:center;padding-bottom:24px}
+  #sheet canvas{position:static;display:block}
+  #view{flex:1 1 380px;width:100%;max-width:640px;height:420px}
+  #panel{flex:1 1 320px;display:grid;gap:18px}
+  .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .row button{min-width:44px;height:44px}
+  .row button[aria-pressed=true]{background:#e9b53a;font-weight:700;color:#050505}
+  #scrub{width:100%;accent-color:#050505}
+  #dirs{display:grid;grid-template-columns:repeat(3,44px);gap:6px}
+  #dirs button{width:44px;height:44px;padding:0}
+  #dirs button[aria-pressed=true]{background:#e9b53a;color:#050505}
+  #rows section{padding:16px 0;border-top:1px solid #d4d4d1}
+  #rows h3{margin:0;font-size:19px;color:#050505} #rows h3 small{margin-left:12px;font-size:14px;font-weight:400;color:#4c4c4a}
+  #rows .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+  #rows canvas{width:110px;height:110px;margin:auto}
+  nav{position:fixed;z-index:1;left:0;right:0;bottom:30px;margin:0 auto;width:min(100% - 16px,1240px);display:grid;grid-template-columns:repeat(11,minmax(0,1fr))}
+  nav button{position:relative;height:118px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 4px;background:none;border-radius:14px;font-size:14px;line-height:1.2}
+  nav canvas{position:absolute;inset:auto;left:50%;top:0;width:124px;height:92px;margin-left:-62px;pointer-events:none}
+  nav i{position:absolute;left:50%;top:74px;width:84px;height:30px;margin:-15px 0 0 -42px;border-radius:50%;transition:background-color .15s,transform .15s}
+  nav span{position:relative}
+  nav button:hover{color:#050505} nav button:hover i{background:#dcdcd9}
+  nav button.on{color:#050505;font-weight:700} nav button.on i{background:#e9b53a}
+  nav button:active i{transform:scale(.86)}
+  @media (max-width:900px){nav{grid-template-columns:repeat(6,minmax(0,1fr))} nav button{height:100px;font-size:12px} nav canvas{width:80px;height:60px;margin-left:-40px} nav i{width:52px;height:20px;top:50px;margin:-10px 0 0 -26px}}
+  footer{position:fixed;bottom:6px;font-size:12px;width:100%;text-align:center;pointer-events:none}
+  footer small{display:block;opacity:.7}
+  /* App cửa sổ nhỏ */
+  header{padding:6px 10px;gap:4px} header b{font-size:16px}
+  header a,#sound{height:32px;min-width:32px;border-radius:16px;font-size:13px}
+  header a{padding:0 10px}
+  #coats button,#coats canvas{width:32px;height:32px}
+  #coats{gap:4px}
+  #sheet{inset:52px 0 0}
+  nav{bottom:18px;grid-template-columns:repeat(6,minmax(0,1fr))}
+  nav button{height:70px;font-size:11px}
+  nav canvas{width:68px;height:50px;margin-left:-34px}
+  nav i{width:44px;height:16px;top:41px;margin:-8px 0 0 -22px}
+  footer{bottom:2px;font-size:10px}
+  #pet{height:32px;padding:0 12px;font-size:13px;font-weight:700}
+  #pet[aria-pressed=true]{background:#e9b53a;color:#050505}
+  #free{height:32px;padding:0 12px;font-size:13px;font-weight:700}
+  #free[aria-pressed=true]{background:#e9b53a;color:#050505}
+  #vol{display:flex;align-items:center;gap:6px;font-size:12px}
+  #volume{width:90px;accent-color:#050505} #volumeText{min-width:36px}
+  #auto{display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer}
+  #auto input{accent-color:#050505}
+  header{row-gap:2px} #sheet{inset:88px 0 0}
+</style>
+</head>
+<body>
+<canvas></canvas>
+<header>
+  <b>QH - Mèo Meow</b>
+  <a href="#play" data-view="play">Play</a>
+  <a href="#sheet" data-view="sheet">Sprite sheet</a>
+  <button id="pet" type="button" aria-pressed="true">Mèo trên màn hình: Bật</button>
+  <button id="free" type="button" aria-pressed="false">Thả tự do: Tắt</button>
+  <label id="vol">Âm lượng <input id="volume" type="range" min="0" max="400" step="10" value="200"><output id="volumeText">200%</output></label>
+  <label id="auto"><input id="autostart" type="checkbox"> Mở cùng Windows</label>
+  <button id="sound" type="button" aria-pressed="true" aria-label="Âm thanh" title="Âm thanh"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z"/><path class="on" d="M14.8 9.2a4 4 0 0 1 0 5.6M17.8 6.4a8 8 0 0 1 0 11.2"/><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
+  <div id="coats" role="group" aria-label="Chọn thú"></div>
+</header>
+<main id="sheet" hidden>
+  <div id="player">
+    <canvas id="view"></canvas>
+    <div id="panel">
+      <div class="row" id="clips" role="group" aria-label="Hoạt ảnh"></div>
+      <div class="row"><button id="prev" type="button" aria-label="Khung trước">‹</button><button id="run" type="button">Tạm dừng</button><button id="next" type="button" aria-label="Khung sau">›</button><span id="frame"></span></div>
+      <input id="scrub" type="range" min="0" value="0" aria-label="Khung hình">
+      <div class="row" style="gap:24px"><div id="dirs" role="group" aria-label="Hướng"></div><div class="row" id="speeds" role="group" aria-label="Tốc độ"></div></div>
+    </div>
+  </div>
+  <div id="rows"></div>
+</main>
+<nav aria-label="Các trạng thái"></nav>
+<footer><small>Bộ xương và hoạt ảnh: Cat cursor của @bitan_builds</small></footer>
+<script src="cat.min.js"></script>
+<script src="sounds.js"></script>
+<script>
+"use strict";
+const SCALE = 1.2;   // cỡ thú
+
+const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
+const soundBtn = document.getElementById('sound');
+const NAMES = {black:'Mèo đen', orange:'Mèo cam', dog:'Chó nâu', pug:'Pug', dachshund:'Lạp xưởng', hamster:'Hamster', rabbit:'Thỏ'};
+let coat = localStorage.getItem('coat') || 'black';
+let controller, detach, W, H, last = performance.now();
+const yarn = {x:innerWidth*.72, y:innerHeight*.68, vx:0, vy:0, roll:0, drag:false, time:0};
+
+// ---- Độ nhạy lắc chuột (số trong ngoặc là của trang gốc) ----
+// lắc nhẹ (gừ gừ): dễ ăn, lắc vừa vừa, hơi cong tay vẫn nhận
+Object.assign(CatController.TUNE.soft, {
+  dur:.65,       // một lượt lâu nhất, giây (.36)
+  lenMax:420,    // một lượt dài nhất, px (200)
+  within:3.4, even:.18, grow:2.2, min:.4,
+  speed:1800     // nhanh hơn mức này không tính là nhẹ, px/giây (1100)
+});
+// lắc mạnh (ngã): phải lắc nhiều, dài và nhanh
+Object.assign(CatController.TUNE.hard, {
+  strokes:9,     // số lượt qua lại liên tiếp (4) - tăng để khó ngã hơn
+  within:2.4,    // trong bao nhiêu giây (1)
+  len:100,       // mỗi lượt dài trung bình, px (55)
+  speed:1700,    // tốc độ trung bình, px/giây (1100)
+  each:800       // lượt chậm nhất, px/giây (420)
+});
+CatController.TUNE.straight = 1.6;   // (1.27)
+
+// ---- Âm thanh: tiếng gắn theo trạng thái của thú, giải mã từ sounds.js ----
+let soundOn = true, audio = null, out = null, sleepSince = 0;
+const buffers = {}, loops = {};
+let volume = 2;   // 1 = đúng độ to của file gốc
+function unlock(){   // trình duyệt chỉ cho phát tiếng sau lần bấm hoặc nhấn phím đầu tiên
+  if (!soundOn) return;
+  if (!audio){
+    audio = new AudioContext(); out = audio.createGain(); out.gain.value = volume; out.connect(audio.destination);
+    for (const [name, data] of Object.entries(JV)){
+      if (typeof data !== 'string') continue;
+      const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+      audio.decodeAudioData(bytes.buffer, buf => buffers[name] = buf, () => {});
+    }
+  }
+  if (audio.state !== 'running') audio.resume().catch(() => {});
+}
+for (const type of ['pointerdown','keydown','touchend']) addEventListener(type, unlock, true);
+unlock();
+
+const ready = name => soundOn && audio && audio.state === 'running' && !document.hidden && buffers[name];
+const voice = () => JV.voices[CatRig.animal] || JV.voices.cat;
+const pitch = () => CatRig.coat === 'orange' ? .88 : CatRig.coat === 'black' ? 1.06 : 1;
+const pick = list => list[Math.floor(Math.random()*list.length)];
+function source(name, rate, volume){
+  const src = audio.createBufferSource(), gain = audio.createGain();
+  src.buffer = buffers[name]; src.playbackRate.value = rate; gain.gain.value = volume;
+  src.connect(gain).connect(out);
+  return {src, gain};
+}
+function play(name, rate = 1, volume = 1){
+  if (!ready(name)) return;
+  source(name, rate*(.95+Math.random()*.1), volume).src.start();
+}
+// bấm chuột chỉ có tiếng vỗ như trang gốc, cao độ xê dịch nhẹ mỗi lần
+function click(name){ if (ready(name)) source(name, 1+(Math.random()-.5)*.16, 1).src.start(); }
+// tiếng lặp: bật và tắt đều nhỏ dần cho khỏi giật
+function loop(name, on, fadeIn, fadeOut, rate = 1){
+  const playing = loops[name];
+  if (on && !playing && ready(name)){
+    const n = source(name, rate, 0), [start, length] = JV.loops[name], now = audio.currentTime;
+    n.src.loop = true; n.src.loopStart = start; n.src.loopEnd = start+length;
+    n.gain.gain.setValueAtTime(.0001, now); n.gain.gain.linearRampToValueAtTime(1, now+fadeIn);
+    n.src.start(now, start); loops[name] = n;
+  } else if (!on && playing){
+    const now = audio.currentTime;
+    playing.gain.gain.cancelScheduledValues(now);
+    playing.gain.gain.setTargetAtTime(0, now, fadeOut/3);
+    playing.src.stop(now+fadeOut*2); delete loops[name];
+  }
+}
+// gọi mỗi khung hình: gừ gừ khi lắc nhẹ, tiếng lăn khi cuộn, tiếng ngủ trong 14 giây đầu
+function syncLoops(){
+  const state = controller.state, v = voice();
+  loop(v.happy, state === 'purr360', .35, .6, pitch());
+  loop('roll', state === 'roll', .08, .12);
+  loop(v.sleep, state === 'sleep' && performance.now()-sleepSince < 14000, 1.2, 1.6, pitch());
+}
+function stopLoops(){ for (const name in loops) loop(name, false, 0, .05); }
+let lastMeow = 0;
+function meow(loud){
+  if (performance.now()-lastMeow < (loud > .5 ? 700 : 350)) return;
+  lastMeow = performance.now();
+  play(pick(loud > .5 ? voice().loud : voice().soft), pitch());
+}
+window.setSound = on => {
+  if (!on) stopLoops();
+  soundOn = on;
+  soundBtn.setAttribute('aria-pressed', on);
+  unlock();
+};
+// trong app thì Rust giữ cài đặt chung cho cả mèo desktop
+soundBtn.onclick = () => window.ipc ? window.ipc.postMessage('sound:toggle') : setSound(!soundOn);
+
+// ---- Cuộn len: phải đăng ký trước controller để bấm vào len không thành cú vỗ ----
+const overYarn = e => Math.hypot(e.clientX-yarn.x, e.clientY-(yarn.y-15)) < 26;
+addEventListener('pointerdown', e => {
+  if (view !== 'play' || e.target.closest('header, nav')){ e.stopImmediatePropagation(); return; }
+  if (e.button !== 0 || !overYarn(e)) return;
+  e.stopImmediatePropagation();
+  Object.assign(yarn, {drag:true, vx:0, vy:0, time:e.timeStamp});
+  controller.grab();
+}, true);
+addEventListener('pointermove', e => {
+  canvas.style.cursor = yarn.drag ? 'grabbing' : overYarn(e) ? 'grab' : 'default';
+  if (!yarn.drag) return;
+  const dt = Math.max(.008, (e.timeStamp-yarn.time)/1000);
+  const x = e.clientX, y = e.clientY+15;
+  yarn.vx = (x-yarn.x)/dt; yarn.vy = (y-yarn.y)/dt; yarn.time = e.timeStamp;
+  moveYarn(x, y);
+});
+function release(e){
+  if (!yarn.drag) return;
+  yarn.drag = false;
+  controller.drop();
+  if (e.timeStamp-yarn.time > 80) yarn.vx = yarn.vy = 0;
+  const v = Math.hypot(yarn.vx, yarn.vy);
+  if (v > 900){ yarn.vx *= 900/v; yarn.vy *= 900/v; }
+}
+addEventListener('pointerup', release);
+addEventListener('pointercancel', release);
+
+function moveYarn(x, y){
+  yarn.roll += (x-yarn.x + y-yarn.y)/15;
+  yarn.x = x; yarn.y = y;
+}
+function updateYarn(dt){
+  if (yarn.drag) return;
+  const floor = document.querySelector('nav').offsetTop - 10;   // nằm trên hàng nút
+  yarn.y = Math.min(yarn.y, floor);
+  if (Math.hypot(yarn.vx, yarn.vy) < 12){ yarn.vx = yarn.vy = 0; return; }
+  let x = yarn.x+yarn.vx*dt, y = yarn.y+yarn.vy*dt;
+  if (x < 20 || x > W-20){ yarn.vx *= -.7; x = Math.max(20, Math.min(W-20, x)); }
+  if (y < 90 || y > floor){ yarn.vy *= -.7; y = Math.max(90, Math.min(floor, y)); }
+  moveYarn(x, y);
+  const f = Math.exp(-2.2*dt); yarn.vx *= f; yarn.vy *= f;
+}
+function drawYarn(){
+  ctx.save(); ctx.lineCap = 'round';
+  const thread = () => { ctx.beginPath(); ctx.moveTo(yarn.x, yarn.y-6); ctx.quadraticCurveTo(yarn.x-30, yarn.y+9, yarn.x-58, yarn.y-1); };
+  thread(); ctx.strokeStyle = '#f6f6f3'; ctx.lineWidth = 7; ctx.stroke();
+  thread(); ctx.strokeStyle = '#e9b53a'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,0,.1)'; ctx.beginPath(); ctx.ellipse(yarn.x+6, yarn.y, 20, 7, 0, 0, 7); ctx.fill();
+  ctx.translate(yarn.x, yarn.y-15);
+  ctx.fillStyle = '#f6f6f3'; ctx.beginPath(); ctx.arc(0,0,19,0,7); ctx.fill();
+  ctx.fillStyle = '#e9b53a'; ctx.beginPath(); ctx.arc(0,0,15,0,7); ctx.fill(); ctx.clip();
+  ctx.rotate(yarn.roll); ctx.strokeStyle = '#b98a22'; ctx.lineWidth = 1.5;
+  for (let i=-2;i<=2;i++){ ctx.beginPath(); ctx.ellipse(i*6,0,9,19,.5,0,7); ctx.stroke(); }
+  ctx.restore();
+}
+
+// ---- Hàng nút trạng thái ----
+// clip: hoạt ảnh sẽ diễn; still: khung hình đứng yên trên nút; states: trạng thái làm nút sáng
+const MOVES = [
+  {label:'Di chuyển',     clip:'walk',     still:.3,  s:1,   states:['walk','run']},
+  {label:'Click trái',    clip:'pawLeft',  still:.27, s:1,   states:['pawLeft']},
+  {label:'Click phải',    clip:'pawRight', still:.27, s:1,   states:['pawRight']},
+  {label:'Click giữa',    clip:'pawBoth',  still:.27, s:.94, states:['pawBoth']},
+  {label:'Kéo len',       clip:'stretch',  still:.2,  s:.94, states:['stretch']},
+  {label:'Đang tải',      clip:'loading',  still:0,   s:1,   states:['loading']},
+  {label:'Cuộn',          clip:'roll',     still:.86, s:1,   states:['roll']},
+  {label:'Kêu meo',       clip:'meow',     still:.4,  s:.84, states:['meow']},
+  {label:'Lắc nhẹ',       clip:'purr360',  still:.18, s:.94, states:['purr360']},
+  {label:'Lắc mạnh',      clip:'spinFall', still:.74, s:.84, states:['spinFall']},
+  {label:'Nghỉ',          clip:'sleep',    still:.4,  s:1,   states:['sit','lieDown','sleep'], action:'lieDown'}
+];
+const nav = document.querySelector('nav');
+// tên tiếng kêu theo từng loài
+const callName = () => ({dog:'Sủa', pug:'Sủa', dachshund:'Sủa', hamster:'Kêu chít', rabbit:'Dậm chân'})[CatRig.animal] || 'Kêu meo';
+for (const move of MOVES){
+  const el = document.createElement('button'); el.type = 'button';
+  el.innerHTML = '<i></i><canvas width="248" height="184" aria-hidden="true"></canvas><span></span>';
+  el.querySelector('span').textContent = move.label;
+  el.onclick = () => { controller.trigger(move.action || move.clip); el.blur(); };
+  el.onpointerenter = e => { if (e.pointerType === 'mouse'){ move.hover = true; move.start = performance.now(); } };
+  el.onpointerleave = () => { move.hover = false; drawIcon(move, move.still); };
+  nav.append(el);
+  move.el = el; move.g = el.querySelector('canvas').getContext('2d');
+}
+function drawIcon(move, progress){
+  const pose = CatClips.clips[move.clip].pose(progress, 0);
+  pose.root.yaw += -Math.PI/4;                       // quay nghiêng 3/4 về bên trái
+  move.g.setTransform(2,0,0,2,0,0); move.g.clearRect(0,0,124,92);
+  CatRig.draw(move.g, pose, {x:62, y:74, scale:.74*move.s});
+}
+// rê vào nút nào thì hình trên nút đó chuyển động
+function syncMoves(now){
+  for (const move of MOVES){
+    move.el.classList.toggle('on', move.states.includes(controller.state));
+    if (move.hover) drawIcon(move, ((now-move.start)/1000/CatClips.clips[move.clip].duration + move.still) % 1);
+  }
+}
+
+// ---- Khởi động ----
+function resize(){
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  canvas.width = W*d; canvas.height = H*d;
+  canvas.style.width = W+'px'; canvas.style.height = H+'px';
+  ctx.setTransform(d,0,0,d,0,0);
+  controller.setBounds(W, H);
+}
+function restart(){
+  if (detach) detach();
+  stopLoops();
+  CatRig.coat = coat;
+  CatClips.animal = CatRig.animal;
+  controller = CatController.create({x:innerWidth/2, y:innerHeight*.55, scale:SCALE});
+  resize();
+  detach = view === 'play' ? controller.attach(window) : null;
+  for (const move of MOVES){
+    if (move.clip === 'meow') move.el.querySelector('span').textContent = callName();
+    drawIcon(move, move.still);
+  }
+  controller.on('meow', ({loud}) => meow(loud));
+  controller.on('hit', ({side}) => click(side === 'both' ? 'pats' : 'pat'));
+  controller.on('state', ({state, prev}) => {
+    if (state === 'stretch') play('rub');                       // bắt đầu kéo len
+    else if (prev === 'stretch' && state !== 'spinFall') play('drop');
+    if (state === 'spinFall') play('fall');                     // lắc mạnh
+    if (state === 'sleep') sleepSince = performance.now();
+  });
+}
+// ---- Avatar chọn thú ----
+const coats = document.getElementById('coats');
+function setAnimal(key){ CatRig.coat = key; CatClips.animal = CatRig.animal; }
+for (const key of Object.keys(CatRig.COATS)){
+  const el = document.createElement('button'); el.type = 'button';
+  el.title = NAMES[key] || key; el.setAttribute('aria-label', el.title);
+  el.innerHTML = '<canvas width="88" height="88" aria-hidden="true"></canvas>';
+  el.onclick = () => {
+    coat = key; localStorage.setItem('coat', key); window.ipc?.postMessage('coat:' + key); restart(); el.blur();
+    for (const b of coats.children) b.setAttribute('aria-pressed', b === el);
+    if (view === 'sheet') drawRows();
+  };
+  el.setAttribute('aria-pressed', key === coat);
+  coats.append(el);
+  // chỉ lấy phần đầu: tính vị trí đầu từ bộ xương rồi cắt ô vuông quanh đó
+  setAnimal(key);
+  const yaw = -Math.PI/8, pose = CatClips.clips.idle.pose(0, 0); pose.root.yaw += yaw;
+  const head = CatRig.solve(CatClips.clips.idle.pose(0, 0)).head;
+  const big = document.createElement('canvas'); big.width = big.height = 400;
+  CatRig.draw(big.getContext('2d'), pose, {x:200, y:340, scale:3, shadow:false, fx:false});
+  const cx = 200 + 3*head.z*Math.sin(yaw);
+  const cy = 340 - 3*(head.y*.93 - head.z*Math.cos(yaw)*.37);
+  const size = 225*Math.max(.8, Math.min(1.15, head.y/49.5));
+  el.querySelector('canvas').getContext('2d').drawImage(big, cx-size/2, cy-size*.57, size, size, 0, 0, 88, 88);
+}
+setAnimal(coat);
+
+// ---- Trang Sprite sheet ----
+let view = 'play';
+const sheet = document.getElementById('sheet'), viewCv = document.getElementById('view'), viewG = viewCv.getContext('2d');
+const scrub = document.getElementById('scrub'), frameText = document.getElementById('frame'), runBtn = document.getElementById('run');
+const TITLES = {idle:'Đứng', walk:'Đi', run:'Chạy', sit:'Ngồi', loading:'Đang tải', lieDown:'Nằm xuống', sleep:'Ngủ', wake:'Thức dậy',
+  pawLeft:'Chân trái', pawRight:'Chân phải', pawBoth:'Hai chân', spinFall:'Xoay và ngã', purr360:'Gừ gừ xoay', stretch:'Vươn vai', meow:'Kêu meo', roll:'Lăn'};
+const player = {clip:'walk', t:0, dir:6, speed:1, playing:true};
+const frames = name => CatClips.clips[name].frames || 16;
+function drawPose(g, name, t, x, y, scale){
+  const pose = CatClips.clips[name].pose(t, 0);
+  pose.root.yaw += player.dir*Math.PI/4;
+  CatRig.draw(g, pose, {x, y, scale});
+}
+function choose(row, el){ for (const b of row.children) b.setAttribute('aria-pressed', b === el); }
+function makeButton(parent, text, on, pressed, label){
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = text;
+  if (label) b.setAttribute('aria-label', label);
+  b.setAttribute('aria-pressed', pressed);
+  b.onclick = () => { on(); choose(parent, b); };
+  parent.append(b); return b;
+}
+const clipsRow = document.getElementById('clips'), dirs = document.getElementById('dirs'), speeds = document.getElementById('speeds');
+for (const name of CatClips.names)
+  makeButton(clipsRow, TITLES[name] || name, () => { player.clip = name; player.t = 0; }, name === player.clip);
+for (const [arrow, dir] of [['↖',5],['↑',4],['↗',3],['←',6],['',null],['→',2],['↙',7],['↓',0],['↘',1]]){
+  if (dir === null){ dirs.append(document.createElement('span')); continue; }
+  makeButton(dirs, arrow, () => { player.dir = dir; drawRows(); }, dir === player.dir, 'Hướng ' + arrow);
+}
+for (const k of [.25,.5,1]) makeButton(speeds, k+'x', () => player.speed = k, k === 1);
+function setPlaying(on){ player.playing = on; runBtn.textContent = on ? 'Tạm dừng' : 'Chạy'; }
+function step(d){ setPlaying(false); const n = frames(player.clip); player.t = ((Math.round(player.t*n)+d+n)%n)/n; }
+runBtn.onclick = () => setPlaying(!player.playing);
+document.getElementById('prev').onclick = () => step(-1);
+document.getElementById('next').onclick = () => step(1);
+scrub.oninput = () => { setPlaying(false); player.t = scrub.value/frames(player.clip); };
+function syncPlayer(dt){
+  const n = frames(player.clip);
+  if (player.playing) player.t = (player.t + dt*player.speed/CatClips.clips[player.clip].duration) % 1;
+  const i = Math.min(n-1, Math.floor(player.t*n + 1e-6));
+  scrub.max = n-1; scrub.value = i; frameText.textContent = `Khung ${i+1} / ${n}`;
+  const d = Math.min(devicePixelRatio || 1, 2), w = viewCv.clientWidth, h = viewCv.clientHeight;
+  if (viewCv.width !== Math.round(w*d) || viewCv.height !== Math.round(h*d)){ viewCv.width = w*d; viewCv.height = h*d; }
+  viewG.setTransform(d,0,0,d,0,0); viewG.clearRect(0,0,w,h);
+  drawPose(viewG, player.clip, i/n, w/2, h*.78, Math.min(3, w/150, h/140));
+}
+function drawRows(){
+  TITLES.meow = callName();
+  clipsRow.children[CatClips.names.indexOf('meow')].textContent = TITLES.meow;
+  const rows = document.getElementById('rows'); rows.textContent = '';
+  for (const name of CatClips.names){
+    const n = frames(name), shown = Math.min(n, 16), section = document.createElement('section');
+    section.innerHTML = '<h3></h3><div class="strip"></div>';
+    const h3 = section.querySelector('h3'), info = document.createElement('small');
+    h3.textContent = TITLES[name] || name;
+    info.textContent = `${shown} trong ${n} khung, ${CatClips.clips[name].duration} giây`; h3.append(info);
+    for (let i = 0; i < shown; i++){
+      const c = document.createElement('canvas'); c.width = c.height = 220;
+      const cg = c.getContext('2d'); cg.setTransform(2,0,0,2,0,0);
+      drawPose(cg, name, i/shown, 55, 88, .78);
+      section.querySelector('.strip').append(c);
+    }
+    rows.append(section);
+  }
+}
+function showView(){
+  view = location.hash === '#sheet' ? 'sheet' : 'play';
+  const play = view === 'play';
+  sheet.hidden = play;
+  for (const el of [canvas, document.querySelector('nav'), document.querySelector('footer')]) el.hidden = !play;
+  for (const a of document.querySelectorAll('header a[data-view]'))
+    a.dataset.view === view ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current');
+  if (detach){ detach(); detach = null; }
+  stopLoops(); yarn.drag = false; canvas.style.cursor = 'default';
+  if (play) detach = controller.attach(window);
+  else drawRows();
+}
+addEventListener('hashchange', showView);
+addEventListener('resize', resize);
+// ---- Nút bật/tắt con mèo trên desktop ----
+const petBtn = document.getElementById('pet');
+window.setPet = on => {
+  petBtn.setAttribute('aria-pressed', on);
+  petBtn.textContent = 'Mèo trên màn hình: ' + (on ? 'Bật' : 'Tắt');
+};
+petBtn.onclick = () => { window.ipc?.postMessage('pet:toggle'); petBtn.blur(); };
+window.ipc?.postMessage('coat:' + coat);
+// ---- Âm lượng và thả tự do (dùng cho cả mèo desktop) ----
+const volumeInput = document.getElementById('volume'), volumeText = document.getElementById('volumeText');
+window.setVolume = percent => {
+  volume = percent/100;
+  volumeInput.value = percent; volumeText.textContent = percent + '%';
+  if (out) out.gain.value = volume;
+};
+volumeInput.oninput = () => { setVolume(+volumeInput.value); window.ipc?.postMessage('volume:' + volumeInput.value); };
+volumeInput.onchange = () => { unlock(); meow(1); volumeInput.blur(); };   // nghe thử
+const freeBtn = document.getElementById('free');
+window.setFree = on => {
+  freeBtn.setAttribute('aria-pressed', on);
+  freeBtn.textContent = 'Thả tự do: ' + (on ? 'Bật' : 'Tắt');
+};
+freeBtn.onclick = () => { window.ipc ? window.ipc.postMessage('free:toggle') : setFree(freeBtn.getAttribute('aria-pressed') !== 'true'); freeBtn.blur(); };
+const autoBox = document.getElementById('autostart');
+window.setAutostart = on => { autoBox.checked = on; };
+autoBox.onchange = () => { window.ipc?.postMessage('autostart:toggle'); autoBox.blur(); };
+if (!window.ipc) document.getElementById('auto').hidden = true;
+window.ipc?.postMessage('pet:query');
+
+restart();
+showView();
+
+function frame(now){
+  const dt = Math.min(.05, (now-last)/1000); last = now;
+  if (view === 'sheet'){ syncPlayer(dt); requestAnimationFrame(frame); return; }
+  updateYarn(dt);
+  const {pose, x, y, scale} = controller.update(dt, now);
+  syncLoops();
+  syncMoves(now);
+  ctx.clearRect(0, 0, W, H);
+  if (yarn.y <= y) drawYarn();
+  CatRig.draw(ctx, pose, {x, y, scale});
+  if (yarn.y > y || yarn.drag) drawYarn();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
