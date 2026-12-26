@@ -74,7 +74,8 @@ impl Js {
             check(JsGetPropertyIdFromName(wide(name).as_ptr(), &mut id))?;
             check(JsGetProperty(global, id, &mut function))?;
             // phần tử đầu là "this"; mảng nằm trên stack để bộ dọn rác nhìn thấy
-            let mut values: [Ref; 8] = [global; 8];
+            let mut values: [Ref; 16] = [global; 16];
+            assert!(args.len() < values.len(), "quá nhiều tham số cho {name}");
             for (slot, arg) in values[1..].iter_mut().zip(args) {
                 match arg {
                     Arg::Num(n) => check(JsDoubleToNumber(*n, slot))?,

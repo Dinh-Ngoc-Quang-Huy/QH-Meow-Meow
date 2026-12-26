@@ -2,7 +2,7 @@
 
 use std::{collections::HashMap, io::Cursor, time::{Duration, Instant}};
 
-use rodio::{Decoder, DeviceSinkBuilder, MixerDeviceSink, Player, Source};
+use rodio::{buffer::SamplesBuffer, Decoder, DeviceSinkBuilder, MixerDeviceSink, Player, Source};
 
 macro_rules! clips {
     ($($name:literal),* $(,)?) => {
@@ -15,12 +15,31 @@ macro_rules! clips {
     };
 }
 clips!(
-    "arf1", "arf2", "arf3", "bark1", "bark2", "bark3", "bark4", "boof1", "boof2", "dogsleep",
+    "angry4", "dog", "song", "arf1", "arf2", "arf3", "bark1", "bark2", "bark3", "bark4", "boof1", "boof2", "dogsleep",
     "drop", "fall", "hamsleep", "meow1", "meow2", "meow3", "meow4", "mew1", "mew2", "munch",
     "nibble", "pant", "pat", "pats", "peep1", "peep2", "purr", "rabbitsleep", "roll", "rub",
     "ruff1", "ruff2", "ruff3", "sleep", "squeak1", "squeak2", "squeak3", "squeak4", "thump1",
     "thump2", "thump3", "thumplow1", "thumplow2",
 );
+
+/// Tiếng chuông: vài hoạ âm tắt dần, tự tạo nên không cần file.
+fn ting() -> SamplesBuffer {
+    const RATE: u32 = 44_100;
+    let samples: Vec<f32> = (0..RATE)
+        .map(|i| {
+            let t = i as f32 / RATE as f32;
+            let tone = |hz: f32, level: f32, decay: f32| level * (-t * decay).exp() * (std::f32::consts::TAU * hz * t).sin();
+            (tone(1976.0, 0.22, 4.0) + tone(3960.0, 0.08, 6.0) + tone(5320.0, 0.05, 9.0)) * (t * 800.0).min(1.0)
+        })
+        .collect();
+    let one = std::num::NonZeroU16::MIN;
+    SamplesBuffer::new(one, std::num::NonZeroU32::new(RATE).unwrap(), samples)
+}
+
+/// Bài hát vốn to hơn tiếng kêu nhiều
+fn level(name: &str) -> f32 {
+    if name == "song" { 0.5 } else { 1.0 }
+}
 
 /// (điểm bắt đầu, thời lượng) của đoạn lặp, tính bằng giây
 fn loop_span(name: &str) -> (f32, f32) {
@@ -60,8 +79,11 @@ impl Sound {
 
     pub fn set_volume(&mut self, volume: f32) {
         self.volume = volume;
-        for player in self.once.iter().chain(self.loops.values()) {
+        for player in &self.once {
             player.set_volume(volume);
+        }
+        for (name, player) in &self.loops {
+            player.set_volume(volume * level(name));
         }
     }
 
@@ -77,13 +99,24 @@ impl Sound {
         if muted {
             return;
         }
+        if name == "ting" {
+            let Some(player) = self.player() else { return };
+            player.set_volume(self.volume);
+            player.append(ting().speed(rate));
+            self.once.push(player);
+            return;
+        }
         let Some(data) = clip(name) else { return };
         let Ok(source) = Decoder::new_mp3(Cursor::new(data)) else { return };
         let Some(player) = self.player() else { return };
-        player.set_volume(self.volume);
+        player.set_volume(self.volume * level(name));
         if kind == "play" {
             player.append(source.speed(rate));
             self.once.push(player);
+        } else if name == "song" {
+            // bài hát chỉ phát một lượt; desk.js gửi "stop" khi hết hoặc bị ngắt
+            player.append(source);
+            self.loops.insert(name.to_owned(), player);
         } else {
             let (start, length) = loop_span(name);
             player.append(

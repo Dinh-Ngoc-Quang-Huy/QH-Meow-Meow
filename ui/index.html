@@ -5,100 +5,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QH - Mèo Meow</title>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#eaeaea;font:15px system-ui,sans-serif;color:#4c4c4a;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#eaeaea;font:13px system-ui,sans-serif;color:#4c4c4a;user-select:none}
   canvas{position:fixed;inset:0;touch-action:none}
-  header{position:fixed;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:12px 20px;background:#eaeaea}
-  header b{font-size:20px;color:#050505;margin-right:auto}
-  header a,#sound{display:flex;align-items:center;justify-content:center;height:44px;min-width:44px;padding:0 16px;border-radius:22px;background:none;color:inherit;text-decoration:none}
-  header a:hover,#sound:hover{background:#dcdcd9;color:#050505}
-  header a[aria-current]{background:#f6f6f3;color:#050505;font-weight:700}
-  #x,#sound{padding:0}
-  #sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
-  #coats{display:flex;gap:6px;margin-left:6px}
-  #coats button{width:44px;height:44px;padding:0;border-radius:50%;background:none;opacity:.55}
+  [hidden]{display:none!important}
+  button{font:inherit;border:0;border-radius:16px;height:32px;padding:0 12px;background:#eeeeec;color:inherit;font-weight:700;cursor:pointer}
+  button:hover{background:#e0e0dd;color:#050505}
+  button[aria-pressed=true]{background:#e9b53a;color:#050505}
+
+  header{position:fixed;z-index:3;left:0;right:0;top:0;display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:#eaeaea;max-height:100%;box-sizing:border-box;overflow:auto}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .top b{font-size:17px;color:#050505}
+  #pet{height:36px;border-radius:18px;padding:0 18px}
+  #coats{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+  #coats button{width:44px;height:44px;border-radius:50%;padding:0;background:none;opacity:.55}
   #coats button:hover{opacity:1;background:#dcdcd9}
   #coats button[aria-pressed=true]{opacity:1;background:#f6f6f3;box-shadow:0 0 0 2.5px #e9b53a}
   #coats canvas{position:static;display:block;width:44px;height:44px;border-radius:50%}
-  button{font:inherit;border:0;border-radius:20px;padding:8px 14px;background:#f6f6f3;color:inherit;cursor:pointer}
-  [hidden]{display:none!important}
-  #sheet{position:fixed;inset:72px 0 0;overflow:auto;padding:0 max(16px,calc(50% - 640px)) 60px}
-  #player{display:flex;flex-wrap:wrap;gap:32px;align-items:center;padding-bottom:24px}
-  #sheet canvas{position:static;display:block}
-  #view{flex:1 1 380px;width:100%;max-width:640px;height:420px}
-  #panel{flex:1 1 320px;display:grid;gap:18px}
-  .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-  .row button{min-width:44px;height:44px}
-  .row button[aria-pressed=true]{background:#e9b53a;font-weight:700;color:#050505}
-  #scrub{width:100%;accent-color:#050505}
-  #dirs{display:grid;grid-template-columns:repeat(3,44px);gap:6px}
-  #dirs button{width:44px;height:44px;padding:0}
-  #dirs button[aria-pressed=true]{background:#e9b53a;color:#050505}
-  #rows section{padding:16px 0;border-top:1px solid #d4d4d1}
-  #rows h3{margin:0;font-size:19px;color:#050505} #rows h3 small{margin-left:12px;font-size:14px;font-weight:400;color:#4c4c4a}
-  #rows .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
-  #rows canvas{width:110px;height:110px;margin:auto}
-  nav{position:fixed;z-index:1;left:0;right:0;bottom:30px;margin:0 auto;width:min(100% - 16px,1240px);display:grid;grid-template-columns:repeat(11,minmax(0,1fr))}
-  nav button{position:relative;height:118px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 4px;background:none;border-radius:14px;font-size:14px;line-height:1.2}
-  nav canvas{position:absolute;inset:auto;left:50%;top:0;width:124px;height:92px;margin-left:-62px;pointer-events:none}
-  nav i{position:absolute;left:50%;top:74px;width:84px;height:30px;margin:-15px 0 0 -42px;border-radius:50%;transition:background-color .15s,transform .15s}
+
+  #cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .card{background:#f8f8f6;border-radius:16px;padding:10px 12px}
+  .card h2{margin:0 0 8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8a8a86}
+  .card .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .card .row + .row{margin-top:8px}
+  #ropeBox .row{margin-top:8px}
+  .lbl{width:58px;color:#8a8a86}
+  .seg{display:inline-flex;background:#eeeeec;border-radius:16px;padding:2px;gap:2px}
+  .seg button{height:28px;background:none}
+  .seg button[aria-pressed=true]{background:#e9b53a}
+  #rope{width:96px;accent-color:#050505}
+  #vol{display:flex;align-items:center;gap:6px;flex:1}
+  #volume{flex:1;min-width:80px;accent-color:#050505} #volumeText{min-width:34px}
+  #sound{width:32px;padding:0;display:flex;align-items:center;justify-content:center}
+  #sound[aria-pressed=true]{background:#eeeeec}
+  #sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
+  #auto{display:flex;align-items:center;gap:4px;cursor:pointer} #auto input{accent-color:#050505}
+
+  /* mèo đang ở ngoài màn hình: chỉ còn bảng điều khiển. Đã tắt: mèo chơi trong app */
+  body.desk header{bottom:22px}
+  body:not(.desk) .deskOnly{display:none}
+  body:not(.desk) #settings{grid-column:1/-1}
+  body:not(.desk) #settings h2{display:none}
+  body:not(.desk) #settings{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+  body:not(.desk) #settings .row{margin:0}
+  body:not(.desk) #settings .row:first-of-type{flex:1}
+  body.desk canvas:not(#coats canvas),body.desk nav{display:none}
+
+  nav{position:fixed;z-index:1;left:0;right:0;bottom:18px;margin:0 auto;width:min(100% - 16px,1240px);display:grid;grid-template-columns:repeat(11,minmax(0,1fr))}
+  nav button{position:relative;height:74px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 4px;background:none;border-radius:14px;font-size:11px;font-weight:400;line-height:1.2}
+  nav button:hover{background:none}
+  nav canvas{position:absolute;inset:auto;left:50%;top:0;width:68px;height:50px;margin-left:-34px;pointer-events:none}
+  nav i{position:absolute;left:50%;top:41px;width:44px;height:16px;margin:-8px 0 0 -22px;border-radius:50%;transition:background-color .15s,transform .15s}
   nav span{position:relative}
-  nav button:hover{color:#050505} nav button:hover i{background:#dcdcd9}
-  nav button.on{color:#050505;font-weight:700} nav button.on i{background:#e9b53a}
+  nav button:hover i{background:#dcdcd9}
+  nav button.on{font-weight:700} nav button.on i{background:#e9b53a}
   nav button:active i{transform:scale(.86)}
-  @media (max-width:900px){nav{grid-template-columns:repeat(6,minmax(0,1fr))} nav button{height:100px;font-size:12px} nav canvas{width:80px;height:60px;margin-left:-40px} nav i{width:52px;height:20px;top:50px;margin:-10px 0 0 -26px}}
-  footer{position:fixed;bottom:6px;font-size:12px;width:100%;text-align:center;pointer-events:none}
+  @media (max-width:900px){nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+  footer{position:fixed;bottom:2px;font-size:10px;width:100%;text-align:center;pointer-events:none}
   footer small{display:block;opacity:.7}
-  /* App cửa sổ nhỏ */
-  header{padding:6px 10px;gap:4px} header b{font-size:16px}
-  header a,#sound{height:32px;min-width:32px;border-radius:16px;font-size:13px}
-  header a{padding:0 10px}
-  #coats button,#coats canvas{width:32px;height:32px}
-  #coats{gap:4px}
-  #sheet{inset:52px 0 0}
-  nav{bottom:18px;grid-template-columns:repeat(6,minmax(0,1fr))}
-  nav button{height:70px;font-size:11px}
-  nav canvas{width:68px;height:50px;margin-left:-34px}
-  nav i{width:44px;height:16px;top:41px;margin:-8px 0 0 -22px}
-  footer{bottom:2px;font-size:10px}
-  #pet{height:32px;padding:0 12px;font-size:13px;font-weight:700}
-  #pet[aria-pressed=true]{background:#e9b53a;color:#050505}
-  #free{height:32px;padding:0 12px;font-size:13px;font-weight:700}
-  #free[aria-pressed=true]{background:#e9b53a;color:#050505}
-  #vol{display:flex;align-items:center;gap:6px;font-size:12px}
-  #volume{width:90px;accent-color:#050505} #volumeText{min-width:36px}
-  #auto{display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer}
-  #auto input{accent-color:#050505}
-  header{row-gap:2px} #sheet{inset:88px 0 0}
 </style>
 </head>
 <body>
 <canvas></canvas>
 <header>
-  <b>QH - Mèo Meow</b>
-  <a href="#play" data-view="play">Play</a>
-  <a href="#sheet" data-view="sheet">Sprite sheet</a>
-  <button id="pet" type="button" aria-pressed="true">Mèo trên màn hình: Bật</button>
-  <button id="free" type="button" aria-pressed="false">Thả tự do: Tắt</button>
-  <label id="vol">Âm lượng <input id="volume" type="range" min="0" max="400" step="10" value="200"><output id="volumeText">200%</output></label>
-  <label id="auto"><input id="autostart" type="checkbox"> Mở cùng Windows</label>
-  <button id="sound" type="button" aria-pressed="true" aria-label="Âm thanh" title="Âm thanh"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z"/><path class="on" d="M14.8 9.2a4 4 0 0 1 0 5.6M17.8 6.4a8 8 0 0 1 0 11.2"/><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
-  <div id="coats" role="group" aria-label="Chọn thú"></div>
-</header>
-<main id="sheet" hidden>
-  <div id="player">
-    <canvas id="view"></canvas>
-    <div id="panel">
-      <div class="row" id="clips" role="group" aria-label="Hoạt ảnh"></div>
-      <div class="row"><button id="prev" type="button" aria-label="Khung trước">‹</button><button id="run" type="button">Tạm dừng</button><button id="next" type="button" aria-label="Khung sau">›</button><span id="frame"></span></div>
-      <input id="scrub" type="range" min="0" value="0" aria-label="Khung hình">
-      <div class="row" style="gap:24px"><div id="dirs" role="group" aria-label="Hướng"></div><div class="row" id="speeds" role="group" aria-label="Tốc độ"></div></div>
-    </div>
+  <div class="top">
+    <b>QH - Mèo Meow</b>
+    <button id="pet" type="button" aria-pressed="true">Mèo trên màn hình: Bật</button>
   </div>
-  <div id="rows"></div>
-</main>
+  <div id="coats" role="group" aria-label="Chọn thú"></div>
+  <div id="cards">
+    <section class="card deskOnly">
+      <h2>Chơi với bé</h2>
+      <div class="row"><button id="free" type="button" aria-pressed="false">Thả tự do: Tắt</button><button id="sing" type="button" aria-pressed="true" hidden>🎤 Hát karaoke: Bật</button><button id="bell" type="button" aria-pressed="false">Chuông: Tắt</button></div>
+    </section>
+    <section class="card deskOnly" id="toyCard">
+      <h2>Đồ chơi</h2>
+      <div class="row" id="toys"><button type="button" data-toy="yarn">Cuộn len</button><button type="button" data-toy="ball">Banh</button><button type="button" data-toy="fish">Xương cá</button><button type="button" data-toy="bone">Khúc xương</button><button type="button" data-toy="carrot">Cà rốt</button><button type="button" data-toy="any">Ngẫu nhiên</button></div>
+    </section>
+    <section class="card deskOnly">
+      <h2>Chuồng</h2>
+      <div class="row"><button id="kennel" type="button" aria-pressed="false">Chuồng: Tắt</button></div>
+      <div id="ropeBox" hidden><div class="row" id="boxRow"><span class="lbl">Kiểu</span><span class="seg" id="box"><button type="button" aria-pressed="true">Nhà</button><button type="button" aria-pressed="false">Thùng carton</button></span></div><div class="row" id="fenceRow"><span class="lbl">Giữ bé</span><span class="seg" id="fence"><button type="button" aria-pressed="true">Dây</button><button type="button" aria-pressed="false">Hàng rào</button></span></div><div class="row" id="shapeRow" hidden><span class="lbl">Hình rào</span><span class="seg" id="shape"><button type="button" aria-pressed="true">Tròn</button><button type="button" aria-pressed="false">Vuông</button></span></div><div class="row"><span class="lbl">Độ rộng</span><input id="rope" type="range" min="80" max="400" step="10" value="180" aria-label="Chiều dài dây hoặc cỡ hàng rào"><output id="ropeText">180</output></div></div>
+    </section>
+    <section class="card" id="settings">
+      <h2>Âm thanh và cài đặt</h2>
+      <div class="row"><button id="sound" type="button" aria-pressed="true" aria-label="Âm thanh" title="Âm thanh"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z"/><path class="on" d="M14.8 9.2a4 4 0 0 1 0 5.6M17.8 6.4a8 8 0 0 1 0 11.2"/><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button><label id="vol">Âm lượng <input id="volume" type="range" min="0" max="400" step="10" value="200"><output id="volumeText">200%</output></label></div>
+      <div class="row"><label id="auto"><input id="autostart" type="checkbox"> Mở cùng Windows</label><button id="capture" type="button" aria-pressed="false">Ẩn khi chụp: Tắt</button></div>
+    </section>
+  </div>
+</header>
 <nav aria-label="Các trạng thái"></nav>
 <footer><small>Bộ xương và hoạt ảnh: Cat cursor của @bitan_builds</small></footer>
 <script src="cat.min.js"></script>
+<script src="pets.js"></script>
 <script src="sounds.js"></script>
 <script>
 "use strict";
@@ -106,7 +104,7 @@ const SCALE = 1.2;   // cỡ thú
 
 const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
 const soundBtn = document.getElementById('sound');
-const NAMES = {black:'Mèo đen', orange:'Mèo cam', dog:'Chó nâu', pug:'Pug', dachshund:'Lạp xưởng', hamster:'Hamster', rabbit:'Thỏ'};
+const NAMES = {black:'Mèo đen', orange:'Mèo cam', dog:'Chó nâu', pug:'Pug', dachshund:'Lạp xưởng', hamster:'Hamster', rabbit:'Thỏ', fox:'Cáo', capybara:'Capybara'};
 let coat = localStorage.getItem('coat') || 'black';
 let controller, detach, W, H, last = performance.now();
 const yarn = {x:innerWidth*.72, y:innerHeight*.68, vx:0, vy:0, roll:0, drag:false, time:0};
@@ -149,8 +147,12 @@ for (const type of ['pointerdown','keydown','touchend']) addEventListener(type, 
 unlock();
 
 const ready = name => soundOn && audio && audio.state === 'running' && !document.hidden && buffers[name];
+Object.assign(JV.voices, {
+  fox:      {loud:['arf1','arf2','arf3'], soft:['peep1','peep2'], happy:'pant', sleep:'dogsleep'},
+  capybara: {loud:['peep1','peep2'], soft:['peep1','peep2'], happy:'nibble', sleep:'hamsleep'},
+});
 const voice = () => JV.voices[CatRig.animal] || JV.voices.cat;
-const pitch = () => CatRig.coat === 'orange' ? .88 : CatRig.coat === 'black' ? 1.06 : 1;
+const pitch = () => CatRig.coat === 'capybara' ? .75 : CatRig.coat === 'orange' ? .88 : CatRig.coat === 'black' ? 1.06 : 1;
 const pick = list => list[Math.floor(Math.random()*list.length)];
 function source(name, rate, volume){
   const src = audio.createBufferSource(), gain = audio.createGain();
@@ -205,7 +207,7 @@ soundBtn.onclick = () => window.ipc ? window.ipc.postMessage('sound:toggle') : s
 // ---- Cuộn len: phải đăng ký trước controller để bấm vào len không thành cú vỗ ----
 const overYarn = e => Math.hypot(e.clientX-yarn.x, e.clientY-(yarn.y-15)) < 26;
 addEventListener('pointerdown', e => {
-  if (view !== 'play' || e.target.closest('header, nav')){ e.stopImmediatePropagation(); return; }
+  if (desk || e.target.closest('header, nav')){ e.stopImmediatePropagation(); return; }
   if (e.button !== 0 || !overYarn(e)) return;
   e.stopImmediatePropagation();
   Object.assign(yarn, {drag:true, vx:0, vy:0, time:e.timeStamp});
@@ -276,7 +278,7 @@ const MOVES = [
 ];
 const nav = document.querySelector('nav');
 // tên tiếng kêu theo từng loài
-const callName = () => ({dog:'Sủa', pug:'Sủa', dachshund:'Sủa', hamster:'Kêu chít', rabbit:'Dậm chân'})[CatRig.animal] || 'Kêu meo';
+const callName = () => ({dog:'Sủa', pug:'Sủa', dachshund:'Sủa', hamster:'Kêu chít', rabbit:'Dậm chân', fox:'Kêu', capybara:'Kêu'})[CatRig.animal] || 'Kêu meo';
 for (const move of MOVES){
   const el = document.createElement('button'); el.type = 'button';
   el.innerHTML = '<i></i><canvas width="248" height="184" aria-hidden="true"></canvas><span></span>';
@@ -317,7 +319,7 @@ function restart(){
   CatClips.animal = CatRig.animal;
   controller = CatController.create({x:innerWidth/2, y:innerHeight*.55, scale:SCALE});
   resize();
-  detach = view === 'play' ? controller.attach(window) : null;
+  detach = desk ? null : controller.attach(window);
   for (const move of MOVES){
     if (move.clip === 'meow') move.el.querySelector('span').textContent = callName();
     drawIcon(move, move.still);
@@ -339,9 +341,8 @@ for (const key of Object.keys(CatRig.COATS)){
   el.title = NAMES[key] || key; el.setAttribute('aria-label', el.title);
   el.innerHTML = '<canvas width="88" height="88" aria-hidden="true"></canvas>';
   el.onclick = () => {
-    coat = key; localStorage.setItem('coat', key); window.ipc?.postMessage('coat:' + key); restart(); el.blur();
+    coat = key; showSing(); localStorage.setItem('coat', key); window.ipc?.postMessage('coat:' + key); restart(); el.blur();
     for (const b of coats.children) b.setAttribute('aria-pressed', b === el);
-    if (view === 'sheet') drawRows();
   };
   el.setAttribute('aria-pressed', key === coat);
   coats.append(el);
@@ -358,89 +359,23 @@ for (const key of Object.keys(CatRig.COATS)){
 }
 setAnimal(coat);
 
-// ---- Trang Sprite sheet ----
-let view = 'play';
-const sheet = document.getElementById('sheet'), viewCv = document.getElementById('view'), viewG = viewCv.getContext('2d');
-const scrub = document.getElementById('scrub'), frameText = document.getElementById('frame'), runBtn = document.getElementById('run');
-const TITLES = {idle:'Đứng', walk:'Đi', run:'Chạy', sit:'Ngồi', loading:'Đang tải', lieDown:'Nằm xuống', sleep:'Ngủ', wake:'Thức dậy',
-  pawLeft:'Chân trái', pawRight:'Chân phải', pawBoth:'Hai chân', spinFall:'Xoay và ngã', purr360:'Gừ gừ xoay', stretch:'Vươn vai', meow:'Kêu meo', roll:'Lăn'};
-const player = {clip:'walk', t:0, dir:6, speed:1, playing:true};
-const frames = name => CatClips.clips[name].frames || 16;
-function drawPose(g, name, t, x, y, scale){
-  const pose = CatClips.clips[name].pose(t, 0);
-  pose.root.yaw += player.dir*Math.PI/4;
-  CatRig.draw(g, pose, {x, y, scale});
-}
-function choose(row, el){ for (const b of row.children) b.setAttribute('aria-pressed', b === el); }
-function makeButton(parent, text, on, pressed, label){
-  const b = document.createElement('button'); b.type = 'button'; b.textContent = text;
-  if (label) b.setAttribute('aria-label', label);
-  b.setAttribute('aria-pressed', pressed);
-  b.onclick = () => { on(); choose(parent, b); };
-  parent.append(b); return b;
-}
-const clipsRow = document.getElementById('clips'), dirs = document.getElementById('dirs'), speeds = document.getElementById('speeds');
-for (const name of CatClips.names)
-  makeButton(clipsRow, TITLES[name] || name, () => { player.clip = name; player.t = 0; }, name === player.clip);
-for (const [arrow, dir] of [['↖',5],['↑',4],['↗',3],['←',6],['',null],['→',2],['↙',7],['↓',0],['↘',1]]){
-  if (dir === null){ dirs.append(document.createElement('span')); continue; }
-  makeButton(dirs, arrow, () => { player.dir = dir; drawRows(); }, dir === player.dir, 'Hướng ' + arrow);
-}
-for (const k of [.25,.5,1]) makeButton(speeds, k+'x', () => player.speed = k, k === 1);
-function setPlaying(on){ player.playing = on; runBtn.textContent = on ? 'Tạm dừng' : 'Chạy'; }
-function step(d){ setPlaying(false); const n = frames(player.clip); player.t = ((Math.round(player.t*n)+d+n)%n)/n; }
-runBtn.onclick = () => setPlaying(!player.playing);
-document.getElementById('prev').onclick = () => step(-1);
-document.getElementById('next').onclick = () => step(1);
-scrub.oninput = () => { setPlaying(false); player.t = scrub.value/frames(player.clip); };
-function syncPlayer(dt){
-  const n = frames(player.clip);
-  if (player.playing) player.t = (player.t + dt*player.speed/CatClips.clips[player.clip].duration) % 1;
-  const i = Math.min(n-1, Math.floor(player.t*n + 1e-6));
-  scrub.max = n-1; scrub.value = i; frameText.textContent = `Khung ${i+1} / ${n}`;
-  const d = Math.min(devicePixelRatio || 1, 2), w = viewCv.clientWidth, h = viewCv.clientHeight;
-  if (viewCv.width !== Math.round(w*d) || viewCv.height !== Math.round(h*d)){ viewCv.width = w*d; viewCv.height = h*d; }
-  viewG.setTransform(d,0,0,d,0,0); viewG.clearRect(0,0,w,h);
-  drawPose(viewG, player.clip, i/n, w/2, h*.78, Math.min(3, w/150, h/140));
-}
-function drawRows(){
-  TITLES.meow = callName();
-  clipsRow.children[CatClips.names.indexOf('meow')].textContent = TITLES.meow;
-  const rows = document.getElementById('rows'); rows.textContent = '';
-  for (const name of CatClips.names){
-    const n = frames(name), shown = Math.min(n, 16), section = document.createElement('section');
-    section.innerHTML = '<h3></h3><div class="strip"></div>';
-    const h3 = section.querySelector('h3'), info = document.createElement('small');
-    h3.textContent = TITLES[name] || name;
-    info.textContent = `${shown} trong ${n} khung, ${CatClips.clips[name].duration} giây`; h3.append(info);
-    for (let i = 0; i < shown; i++){
-      const c = document.createElement('canvas'); c.width = c.height = 220;
-      const cg = c.getContext('2d'); cg.setTransform(2,0,0,2,0,0);
-      drawPose(cg, name, i/shown, 55, 88, .78);
-      section.querySelector('.strip').append(c);
-    }
-    rows.append(section);
-  }
-}
-function showView(){
-  view = location.hash === '#sheet' ? 'sheet' : 'play';
-  const play = view === 'play';
-  sheet.hidden = play;
-  for (const el of [canvas, document.querySelector('nav'), document.querySelector('footer')]) el.hidden = !play;
-  for (const a of document.querySelectorAll('header a[data-view]'))
-    a.dataset.view === view ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current');
+// Mèo đã ra màn hình thì trong app không vẽ thêm con nào nữa
+let desk = false;
+addEventListener('resize', resize);
+function setDesk(on){
+  if (on === desk) return;
+  desk = on;
+  document.body.classList.toggle('desk', on);
   if (detach){ detach(); detach = null; }
   stopLoops(); yarn.drag = false; canvas.style.cursor = 'default';
-  if (play) detach = controller.attach(window);
-  else drawRows();
+  if (!on){ resize(); detach = controller.attach(window); }
 }
-addEventListener('hashchange', showView);
-addEventListener('resize', resize);
 // ---- Nút bật/tắt con mèo trên desktop ----
 const petBtn = document.getElementById('pet');
 window.setPet = on => {
   petBtn.setAttribute('aria-pressed', on);
   petBtn.textContent = 'Mèo trên màn hình: ' + (on ? 'Bật' : 'Tắt');
+  setDesk(!!on);
 };
 petBtn.onclick = () => { window.ipc?.postMessage('pet:toggle'); petBtn.blur(); };
 window.ipc?.postMessage('coat:' + coat);
@@ -452,13 +387,51 @@ window.setVolume = percent => {
   if (out) out.gain.value = volume;
 };
 volumeInput.oninput = () => { setVolume(+volumeInput.value); window.ipc?.postMessage('volume:' + volumeInput.value); };
-volumeInput.onchange = () => { unlock(); meow(1); volumeInput.blur(); };   // nghe thử
+volumeInput.onchange = () => { unlock(); if (!desk) meow(1); volumeInput.blur(); };   // nghe thử
 const freeBtn = document.getElementById('free');
 window.setFree = on => {
   freeBtn.setAttribute('aria-pressed', on);
   freeBtn.textContent = 'Thả tự do: ' + (on ? 'Bật' : 'Tắt');
 };
 freeBtn.onclick = () => { window.ipc ? window.ipc.postMessage('free:toggle') : setFree(freeBtn.getAttribute('aria-pressed') !== 'true'); freeBtn.blur(); };
+const kennelBtn = document.getElementById('kennel'), ropeInput = document.getElementById('rope');
+window.setKennel = on => {
+  kennelBtn.setAttribute('aria-pressed', on);
+  kennelBtn.textContent = 'Chuồng: ' + (on ? 'Bật' : 'Tắt');
+  document.getElementById('ropeBox').hidden = !on;
+};
+kennelBtn.onclick = () => { window.ipc?.postMessage('kennel:toggle'); kennelBtn.blur(); };
+const captureBtn = document.getElementById('capture');
+function segment(id, message){
+  const buttons = document.getElementById(id).children;
+  const set = on => { buttons[0].setAttribute('aria-pressed', !on); buttons[1].setAttribute('aria-pressed', !!on); };
+  for (const [i, el] of [...buttons].entries())
+    el.onclick = () => { if (el.getAttribute('aria-pressed') !== 'true') window.ipc?.postMessage(message); el.blur(); };
+  return set;
+}
+window.setBox = segment('box', 'box:toggle');
+window.setSquare = segment('shape', 'square:toggle');
+const fenceSeg = segment('fence', 'fence:toggle');
+window.setFence = on => { fenceSeg(on); document.getElementById('shapeRow').hidden = !on; };
+window.setCapture = on => { captureBtn.setAttribute('aria-pressed', on); captureBtn.textContent = 'Ẩn khi chụp: ' + (on ? 'Bật' : 'Tắt'); };
+captureBtn.onclick = () => { window.ipc?.postMessage('capture:toggle'); captureBtn.blur(); };
+if (!window.ipc) captureBtn.hidden = true;
+window.setRope = n => { ropeInput.value = n; document.getElementById('ropeText').textContent = n; };
+ropeInput.oninput = () => { setRope(+ropeInput.value); window.ipc?.postMessage('rope:' + ropeInput.value); };
+ropeInput.onchange = () => ropeInput.blur();
+if (!window.ipc) kennelBtn.hidden = true;
+const bellBtn = document.getElementById('bell');
+window.setBell = on => { bellBtn.setAttribute('aria-pressed', on); bellBtn.textContent = 'Chuông: ' + (on ? 'Bật' : 'Tắt'); };
+bellBtn.onclick = () => { window.ipc?.postMessage('bell:toggle'); bellBtn.blur(); };
+const singBtn = document.getElementById('sing');
+// chỉ mèo mới hát
+function showSing(){ singBtn.hidden = !(coat === 'black' || coat === 'orange'); }
+singBtn.onclick = () => { window.ipc?.postMessage('sing:toggle'); singBtn.blur(); };
+window.setSing = on => { singBtn.setAttribute('aria-pressed', on); singBtn.textContent = '🎤 Hát karaoke: ' + (on ? 'Bật' : 'Tắt'); };
+showSing();
+for (const b of document.querySelectorAll('#toys button[data-toy]'))
+  b.onclick = () => { window.ipc?.postMessage('toy:' + b.dataset.toy); b.blur(); };
+if (!window.ipc) for (const el of document.querySelectorAll('.deskOnly')) el.hidden = true;
 const autoBox = document.getElementById('autostart');
 window.setAutostart = on => { autoBox.checked = on; };
 autoBox.onchange = () => { window.ipc?.postMessage('autostart:toggle'); autoBox.blur(); };
@@ -466,11 +439,10 @@ if (!window.ipc) document.getElementById('auto').hidden = true;
 window.ipc?.postMessage('pet:query');
 
 restart();
-showView();
 
 function frame(now){
   const dt = Math.min(.05, (now-last)/1000); last = now;
-  if (view === 'sheet'){ syncPlayer(dt); requestAnimationFrame(frame); return; }
+  if (desk){ requestAnimationFrame(frame); return; }
   updateYarn(dt);
   const {pose, x, y, scale} = controller.update(dt, now);
   syncLoops();
